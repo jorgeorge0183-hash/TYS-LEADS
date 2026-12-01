@@ -7,52 +7,67 @@
   <title>TYS LEADS | CRM</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f2f5fa;
       color: #24344d;
     }
+
     header {
       background: #142b4a;
       color: white;
       padding: 24px;
       border-bottom: 5px solid #e44b55;
     }
+
     header h1 { margin: 0; font-size: 28px; }
     header p { margin: 7px 0 0; color: #dce6f2; }
-    main { max-width: 1100px; margin: 25px auto; padding: 0 16px; }
+
+    main {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 16px;
+    }
+
     .metrics {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
+
     .metric, .panel {
       background: white;
       border-radius: 12px;
       padding: 20px;
       box-shadow: 0 3px 12px #142b4a12;
     }
+
     .metric strong {
       display: block;
       font-size: 28px;
       color: #142b4a;
       margin-top: 8px;
     }
+
     .panel { margin-bottom: 22px; }
     h2 { margin-top: 0; color: #142b4a; }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 15px;
     }
+
     label {
       display: block;
       font-weight: bold;
       font-size: 14px;
       margin-bottom: 6px;
     }
+
     input, select, textarea {
       width: 100%;
       padding: 11px;
@@ -61,8 +76,10 @@
       font-size: 15px;
       background: white;
     }
+
     textarea { min-height: 80px; resize: vertical; }
     .full { grid-column: 1 / -1; }
+
     button {
       background: #142b4a;
       color: white;
@@ -73,28 +90,37 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     button:hover { background: #23466f; }
     button:disabled { opacity: .6; cursor: wait; }
+
     #mensaje {
       margin-top: 14px;
       font-weight: bold;
       overflow-wrap: anywhere;
     }
+
     .success { color: #16834a; }
     .error { color: #c62828; }
+    .warning { color: #a56800; }
+
     .table-wrap { overflow-x: auto; }
+
     table {
       width: 100%;
       border-collapse: collapse;
       min-width: 650px;
     }
+
     th, td {
       padding: 11px;
       border-bottom: 1px solid #e5eaf1;
       text-align: left;
       font-size: 14px;
     }
+
     th { background: #edf2f8; color: #142b4a; }
+
     footer {
       text-align: center;
       padding: 22px;
@@ -103,6 +129,7 @@
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -111,10 +138,22 @@
 </header>
 
 <main>
+
   <section class="metrics">
-    <div class="metric">Total de registros<strong id="total">0</strong></div>
-    <div class="metric">Nuevos<strong id="nuevos">0</strong></div>
-    <div class="metric">En seguimiento<strong id="seguimiento">0</strong></div>
+    <div class="metric">
+      Total de registros
+      <strong id="total">0</strong>
+    </div>
+
+    <div class="metric">
+      Nuevos
+      <strong id="nuevos">0</strong>
+    </div>
+
+    <div class="metric">
+      En seguimiento
+      <strong id="seguimiento">0</strong>
+    </div>
   </section>
 
   <section class="panel">
@@ -171,7 +210,8 @@
 
         <div>
           <label for="campana">Campaña</label>
-          <input id="campana" name="campana" placeholder="Nombre de la campaña">
+          <input id="campana" name="campana"
+            placeholder="Nombre de la campaña">
         </div>
 
         <div>
@@ -187,16 +227,20 @@
 
         <div>
           <label for="asesor">Asesor</label>
-          <input id="asesor" name="asesor" placeholder="Nombre del asesor">
+          <input id="asesor" name="asesor"
+            placeholder="Nombre del asesor">
         </div>
 
         <div class="full">
           <label for="notas">Notas</label>
-          <textarea id="notas" name="notas" placeholder="Comentarios o detalles del prospecto"></textarea>
+          <textarea id="notas" name="notas"
+            placeholder="Comentarios o detalles del prospecto"></textarea>
         </div>
 
         <div class="full">
-          <button id="guardar" type="submit">Guardar prospecto</button>
+          <button id="guardar" type="submit">
+            Guardar prospecto
+          </button>
           <div id="mensaje" role="status"></div>
         </div>
 
@@ -205,7 +249,8 @@
   </section>
 
   <section class="panel">
-    <h2>Registros de esta sesión</h2>
+    <h2>Prospectos registrados</h2>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -217,29 +262,105 @@
             <th>Estado</th>
           </tr>
         </thead>
+
         <tbody id="lista">
-          <tr><td colspan="5">Todavía no hay registros en esta sesión.</td></tr>
+          <tr>
+            <td colspan="5">Cargando registros...</td>
+          </tr>
         </tbody>
       </table>
     </div>
   </section>
+
 </main>
 
 <footer>TYS Asesores | TYS LEADS</footer>
 
 <script>
   // CONEXIÓN CON SUPABASE
-  const SUPABASE_URL = "https://pdrhtzmkoutczusbjxpp.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_fZ5-hnUskSjbItqLkMiN_A_tj505KEx";
 
-  const ENDPOINT = SUPABASE_URL + "/rest/v1/Prospectos";
+  const SUPABASE_URL =
+    "https://pdrhtzmkoutczusbjxpp.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_fZ5-hnUskSjbItqLkMiN_A_tj505KEx";
+
+  const ENDPOINT = SUPABASE_URL + "/rest/v1/prospectos";
 
   const formulario = document.getElementById("prospectForm");
   const boton = document.getElementById("guardar");
   const mensaje = document.getElementById("mensaje");
   const lista = document.getElementById("lista");
 
-  let registrosSesion = [];
+  let registros = [];
+
+  const encabezados = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " + SUPABASE_KEY
+  };
+
+  // ACTUALIZAR PANTALLA
+
+  function actualizarPantalla() {
+    document.getElementById("total").textContent =
+      registros.length;
+
+    document.getElementById("nuevos").textContent =
+      registros.filter(p => p.estado === "Nuevo").length;
+
+    document.getElementById("seguimiento").textContent =
+      registros.filter(p => p.estado === "En seguimiento").length;
+
+    lista.innerHTML = "";
+
+    if (registros.length === 0) {
+      lista.innerHTML =
+        '<tr><td colspan="5">Todavía no hay registros.</td></tr>';
+      return;
+    }
+
+    registros.forEach(function(p) {
+      const fila = document.createElement("tr");
+
+      [p.nombre, p.tel, p.prod, p.origen || "", p.estado]
+        .forEach(function(valor) {
+          const celda = document.createElement("td");
+          celda.textContent = valor || "";
+          fila.appendChild(celda);
+        });
+
+      lista.appendChild(fila);
+    });
+  }
+
+  // CONSULTAR PROSPECTOS GUARDADOS
+
+  async function cargarProspectos() {
+    try {
+      const respuesta = await fetch(
+        ENDPOINT + "?select=nombre,tel,prod,origen,estado",
+        {
+          method: "GET",
+          headers: encabezados
+        }
+      );
+
+      if (!respuesta.ok) {
+        throw new Error(await respuesta.text());
+      }
+
+      registros = await respuesta.json();
+      actualizarPantalla();
+
+    } catch (error) {
+      console.error("Error al consultar:", error);
+
+      lista.innerHTML =
+        '<tr><td colspan="5">No se pudieron consultar los registros. Revisa los permisos de lectura de Supabase.</td></tr>';
+    }
+  }
+
+  // GUARDAR PROSPECTO
 
   formulario.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -250,7 +371,6 @@
 
     const datos = new FormData(formulario);
 
-    // Los nombres de la izquierda son las columnas reales de Supabase.
     const prospecto = {
       nombre: datos.get("nombre").trim(),
       tel: datos.get("telefono").trim(),
@@ -267,8 +387,7 @@
       const respuesta = await fetch(ENDPOINT, {
         method: "POST",
         headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + SUPABASE_KEY,
+          ...encabezados,
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
@@ -276,49 +395,37 @@
       });
 
       if (!respuesta.ok) {
-        const detalle = await respuesta.text();
-        throw new Error(detalle || "No se pudo guardar el registro.");
+        throw new Error(await respuesta.text());
       }
 
-      registrosSesion.push(prospecto);
+      // Actualizar la pantalla después de guardar
+      registros.unshift(prospecto);
       actualizarPantalla();
 
       formulario.reset();
-      mensaje.textContent = "¡Prospecto guardado correctamente!";
+
+      mensaje.textContent =
+        "¡Prospecto guardado correctamente en Supabase!";
+
       mensaje.className = "success";
 
     } catch (error) {
-      console.error(error);
-      mensaje.textContent = "No se pudo guardar. Detalle: " + error.message;
+      console.error("Error al guardar:", error);
+
+      mensaje.textContent =
+        "No se pudo guardar. Detalle: " + error.message;
+
       mensaje.className = "error";
+
     } finally {
       boton.disabled = false;
     }
   });
 
-  function actualizarPantalla() {
-    document.getElementById("total").textContent = registrosSesion.length;
+  // INICIAR CRM
 
-    document.getElementById("nuevos").textContent =
-      registrosSesion.filter(p => p.estado === "Nuevo").length;
+  cargarProspectos();
 
-    document.getElementById("seguimiento").textContent =
-      registrosSesion.filter(p => p.estado === "En seguimiento").length;
-
-    lista.innerHTML = "";
-
-    registrosSesion.forEach(function(p) {
-      const fila = document.createElement("tr");
-
-      [p.nombre, p.tel, p.prod, p.origen || "", p.estado].forEach(function(valor) {
-        const celda = document.createElement("td");
-        celda.textContent = valor;
-        fila.appendChild(celda);
-      });
-
-      lista.appendChild(fila);
-    });
-  }
 </script>
 
 </body>
