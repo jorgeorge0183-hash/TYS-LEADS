@@ -338,7 +338,7 @@
   async function cargarProspectos() {
     try {
       const respuesta = await fetch(
-        ENDPOINT + "?select=nombre,tel,prod,origen,estado",
+       ENDPOINT + '?select=nombre,telefono,"producto de interes",origen,estado',
         {
           method: "GET",
           headers: encabezados
