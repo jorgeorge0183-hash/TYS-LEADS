@@ -1,432 +1,120 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TYS LEADS | CRM</title>
+  <title>TYS LEADS | Acceso CRM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f2f5fa;
-      color: #24344d;
-    }
-
-    header {
-      background: #142b4a;
-      color: white;
-      padding: 24px;
-      border-bottom: 5px solid #e44b55;
-    }
-
-    header h1 { margin: 0; font-size: 28px; }
-    header p { margin: 7px 0 0; color: #dce6f2; }
-
-    main {
-      max-width: 1100px;
-      margin: 25px auto;
-      padding: 0 16px;
-    }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .metric, .panel {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 3px 12px #142b4a12;
-    }
-
-    .metric strong {
-      display: block;
-      font-size: 28px;
-      color: #142b4a;
-      margin-top: 8px;
-    }
-
-    .panel { margin-bottom: 22px; }
-    h2 { margin-top: 0; color: #142b4a; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-    }
-
-    label {
-      display: block;
-      font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 6px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 15px;
-      background: white;
-    }
-
-    textarea { min-height: 80px; resize: vertical; }
-    .full { grid-column: 1 / -1; }
-
-    button {
-      background: #142b4a;
-      color: white;
-      border: 0;
-      border-radius: 7px;
-      padding: 13px 22px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover { background: #23466f; }
-    button:disabled { opacity: .6; cursor: wait; }
-
-    #mensaje {
-      margin-top: 14px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    .success { color: #16834a; }
-    .error { color: #c62828; }
-    .warning { color: #a56800; }
-
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 650px;
-    }
-
-    th, td {
-      padding: 11px;
-      border-bottom: 1px solid #e5eaf1;
-      text-align: left;
-      font-size: 14px;
-    }
-
-    th { background: #edf2f8; color: #142b4a; }
-
-    footer {
-      text-align: center;
-      padding: 22px;
-      color: #68778b;
-      font-size: 13px;
-    }
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#24344d}
+    header{background:#142b4a;color:#fff;padding:22px 24px;border-bottom:5px solid #e44b55;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+    header h1{margin:0;font-size:28px} header p{margin:7px 0 0;color:#dce6f2}
+    main{max-width:1100px;margin:25px auto;padding:0 16px}.panel,.metric,.login-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 3px 12px #142b4a12}
+    .login-wrap{min-height:75vh;display:flex;align-items:center;justify-content:center;padding:24px}.login-card{width:100%;max-width:430px;padding:30px}
+    .login-card h2,h2{margin-top:0;color:#142b4a}.login-card p{color:#68778b;line-height:1.5}
+    label{display:block;font-weight:bold;font-size:14px;margin:14px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px;background:#fff}
+    textarea{min-height:80px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.full{grid-column:1/-1}
+    button{background:#142b4a;color:#fff;border:0;border-radius:7px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer}button:hover{background:#23466f}button:disabled{opacity:.6;cursor:wait}
+    .secondary{background:#e44b55}.secondary:hover{background:#c93e48}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}.metric strong{display:block;font-size:28px;color:#142b4a;margin-top:8px}.panel{margin-bottom:22px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:11px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:14px}th{background:#edf2f8;color:#142b4a}
+    #loginMessage,#mensaje{margin-top:14px;font-weight:bold;overflow-wrap:anywhere}.success{color:#16834a}.error{color:#c62828}.warning{color:#a56800}.hidden{display:none!important}
+    .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.user-email{font-size:13px;color:#dce6f2}footer{text-align:center;padding:22px;color:#68778b;font-size:13px}
   </style>
 </head>
-
 <body>
+  <header><div><h1>TYS LEADS</h1><p>CRM de prospectos | TYS Asesores</p></div><div id="topActions" class="top-actions hidden"><span id="userEmail" class="user-email"></span><button id="logoutBtn" class="secondary" type="button">Cerrar sesión</button></div></header>
 
-<header>
-  <h1>TYS LEADS</h1>
-  <p>CRM de prospectos | TYS Asesores</p>
-</header>
-
-<main>
-
-  <section class="metrics">
-    <div class="metric">
-      Total de registros
-      <strong id="total">0</strong>
-    </div>
-
-    <div class="metric">
-      Nuevos
-      <strong id="nuevos">0</strong>
-    </div>
-
-    <div class="metric">
-      En seguimiento
-      <strong id="seguimiento">0</strong>
+  <section id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <h2>Acceso a TYS LEADS</h2>
+      <p>Ingresa con el correo electrónico y la contraseña autorizados para consultar y administrar tus prospectos.</p>
+      <form id="loginForm">
+        <label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" required>
+        <label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+        <button id="loginBtn" type="submit" style="width:100%;margin-top:20px">Iniciar sesión</button>
+        <div id="loginMessage" role="status"></div>
+      </form>
     </div>
   </section>
 
-  <section class="panel">
-    <h2>Registrar nuevo prospecto</h2>
-
-    <form id="prospectForm">
-      <div class="form-grid">
-
-        <div>
-          <label for="nombre">Nombre completo *</label>
-          <input id="nombre" name="nombre" required>
-        </div>
-
-        <div>
-          <label for="telefono">Teléfono / WhatsApp *</label>
-          <input id="telefono" name="telefono" type="tel" required>
-        </div>
-
-        <div>
-          <label for="correo">Correo electrónico</label>
-          <input id="correo" name="correo" type="email">
-        </div>
-
-        <div>
-          <label for="producto">Producto de interés *</label>
-          <select id="producto" name="producto" required>
-            <option value="">Seleccionar</option>
-            <option>Seguro de auto</option>
-            <option>Gastos médicos</option>
-            <option>Seguro de vida</option>
-            <option>PPR / Ahorro</option>
-            <option>Modalidad 40</option>
-            <option>Pensión / Retiro</option>
-            <option>Seguro empresarial</option>
-            <option>Seguro de hogar</option>
-            <option>Seguro de mascota</option>
-            <option>Otro</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="origen">Origen del prospecto</label>
-          <select id="origen" name="origen">
-            <option value="">Seleccionar</option>
-            <option>Facebook</option>
-            <option>Instagram</option>
-            <option>TikTok</option>
-            <option>WhatsApp</option>
-            <option>Referido</option>
-            <option>Página web</option>
-            <option>Otro</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="campana">Campaña</label>
-          <input id="campana" name="campana"
-            placeholder="Nombre de la campaña">
-        </div>
-
-        <div>
-          <label for="estado">Estado</label>
-          <select id="estado" name="estado">
-            <option>Nuevo</option>
-            <option>En seguimiento</option>
-            <option>Contactado</option>
-            <option>Cliente</option>
-            <option>No interesado</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="asesor">Asesor</label>
-          <input id="asesor" name="asesor"
-            placeholder="Nombre del asesor">
-        </div>
-
-        <div class="full">
-          <label for="notas">Notas</label>
-          <textarea id="notas" name="notas"
-            placeholder="Comentarios o detalles del prospecto"></textarea>
-        </div>
-
-        <div class="full">
-          <button id="guardar" type="submit">
-            Guardar prospecto
-          </button>
-          <div id="mensaje" role="status"></div>
-        </div>
-
-      </div>
-    </form>
-  </section>
-
-  <section class="panel">
-    <h2>Prospectos registrados</h2>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Teléfono</th>
-            <th>Producto</th>
-            <th>Origen</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-
-        <tbody id="lista">
-          <tr>
-            <td colspan="5">Cargando registros...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-</main>
-
-<footer>TYS Asesores | TYS LEADS</footer>
+  <main id="crmScreen" class="hidden">
+    <section class="metrics">
+      <div class="metric">Total de registros<strong id="total">0</strong></div>
+      <div class="metric">Nuevos<strong id="nuevos">0</strong></div>
+      <div class="metric">En seguimiento<strong id="seguimiento">0</strong></div>
+    </section>
+    <section class="panel">
+      <h2>Registrar nuevo prospecto</h2>
+      <form id="prospectForm"><div class="form-grid">
+        <div><label for="nombre">Nombre completo *</label><input id="nombre" name="nombre" required></div>
+        <div><label for="telefono">Teléfono / WhatsApp *</label><input id="telefono" name="telefono" type="tel" required></div>
+        <div><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email"></div>
+        <div><label for="producto">Producto de interés *</label><select id="producto" name="producto" required><option value="">Seleccionar</option><option>Seguro de auto</option><option>Gastos médicos</option><option>Seguro de vida</option><option>PPR / Ahorro</option><option>Modalidad 40</option><option>Pensión / Retiro</option><option>Seguro empresarial</option><option>Seguro de hogar</option><option>Seguro de mascota</option><option>Otro</option></select></div>
+        <div><label for="origen">Origen del prospecto</label><select id="origen" name="origen"><option value="">Seleccionar</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>WhatsApp</option><option>Referido</option><option>Página web</option><option>Otro</option></select></div>
+        <div><label for="campana">Campaña</label><input id="campana" name="campana" placeholder="Nombre de la campaña"></div>
+        <div><label for="estado">Estado</label><select id="estado" name="estado"><option>Nuevo</option><option>En seguimiento</option><option>Contactado</option><option>Cliente</option><option>No interesado</option></select></div>
+        <div><label for="asesor">Asesor</label><input id="asesor" name="asesor" placeholder="Nombre del asesor"></div>
+        <div class="full"><label for="notas">Notas</label><textarea id="notas" name="notas" placeholder="Comentarios o detalles del prospecto"></textarea></div>
+        <div class="full"><button id="guardar" type="submit">Guardar prospecto</button><div id="mensaje" role="status"></div></div>
+      </div></form>
+    </section>
+    <section class="panel"><h2>Prospectos registrados</h2><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Producto</th><th>Origen</th><th>Estado</th></tr></thead><tbody id="lista"><tr><td colspan="5">Cargando registros...</td></tr></tbody></table></div></section>
+  </main>
+  <footer>TYS Asesores | TYS LEADS</footer>
 
 <script>
-  // CONEXIÓN CON SUPABASE
-
-  const SUPABASE_URL =
-    "https://pdrhtzmkoutczusbjxpp.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_fZ5-hnUskSjbItqLkMiN_A_tj505KEx";
-
-  const ENDPOINT = SUPABASE_URL + "/rest/v1/Prospectos";
-
-  const formulario = document.getElementById("prospectForm");
-  const boton = document.getElementById("guardar");
-  const mensaje = document.getElementById("mensaje");
+  const SUPABASE_URL = "https://pdrhtzmkoutczusbjxpp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_fZ5-hnUskSjbItqLkMiN_A_tj505KEx";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const loginScreen = document.getElementById("loginScreen");
+  const crmScreen = document.getElementById("crmScreen");
+  const topActions = document.getElementById("topActions");
+  const loginMessage = document.getElementById("loginMessage");
+  const loginBtn = document.getElementById("loginBtn");
   const lista = document.getElementById("lista");
-
+  const formulario = document.getElementById("prospectForm");
+  const guardar = document.getElementById("guardar");
+  const mensaje = document.getElementById("mensaje");
   let registros = [];
 
-  const encabezados = {
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + SUPABASE_KEY
-  };
-
-  // ACTUALIZAR PANTALLA
-
-  function actualizarPantalla() {
-    document.getElementById("total").textContent =
-      registros.length;
-
-    document.getElementById("nuevos").textContent =
-      registros.filter(p => p.estado === "Nuevo").length;
-
-    document.getElementById("seguimiento").textContent =
-      registros.filter(p => p.estado === "En seguimiento").length;
-
-    lista.innerHTML = "";
-
-    if (registros.length === 0) {
-      lista.innerHTML =
-        '<tr><td colspan="5">Todavía no hay registros.</td></tr>';
-      return;
-    }
-
-    registros.forEach(function(p) {
-      const fila = document.createElement("tr");
-
-      [p.nombre, p.tel, p.prod, p.origen || "", p.estado]
-        .forEach(function(valor) {
-          const celda = document.createElement("td");
-          celda.textContent = valor || "";
-          fila.appendChild(celda);
-        });
-
-      lista.appendChild(fila);
-    });
+  function mostrarAcceso(){loginScreen.classList.remove("hidden");crmScreen.classList.add("hidden");topActions.classList.add("hidden");}
+  function mostrarCRM(user){loginScreen.classList.add("hidden");crmScreen.classList.remove("hidden");topActions.classList.remove("hidden");document.getElementById("userEmail").textContent=user.email||"Sesión activa";cargarProspectos();}
+  function actualizarPantalla(){
+    document.getElementById("total").textContent=registros.length;
+    document.getElementById("nuevos").textContent=registros.filter(p=>p.estado==="Nuevo").length;
+    document.getElementById("seguimiento").textContent=registros.filter(p=>p.estado==="En seguimiento").length;
+    lista.innerHTML="";
+    if(!registros.length){lista.innerHTML='<tr><td colspan="5">Todavía no hay registros.</td></tr>';return;}
+    registros.forEach(p=>{const tr=document.createElement("tr");[p.nombre,p.telefono,p["producto de interes"],p.origen||"",p.estado||""].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.appendChild(td);});lista.appendChild(tr);});
   }
-
-  // CONSULTAR PROSPECTOS GUARDADOS
-
-  async function cargarProspectos() {
-    try {
-      const respuesta = await fetch(
-       ENDPOINT + '?select=nombre,telefono,"producto de interes",origen,estado',
-        {
-          method: "GET",
-          headers: encabezados
-        }
-      );
-
-      if (!respuesta.ok) {
-        throw new Error(await respuesta.text());
-      }
-
-      registros = await respuesta.json();
-      actualizarPantalla();
-
-    } catch (error) {
-      console.error("Error al consultar:", error);
-
-      lista.innerHTML =
-        '<tr><td colspan="5">No se pudieron consultar los registros. Revisa los permisos de lectura de Supabase.</td></tr>';
-    }
+  async function cargarProspectos(){
+    lista.innerHTML='<tr><td colspan="5">Cargando registros...</td></tr>';
+    const {data,error}=await db.from("Prospectos").select('nombre,telefono,"producto de interes",origen,estado');
+    if(error){console.error(error);lista.innerHTML='<tr><td colspan="5">No se pudieron consultar los registros: '+escapeHtml(error.message)+'</td></tr>';return;}
+    registros=data||[];actualizarPantalla();
   }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-  // GUARDAR PROSPECTO
+  document.getElementById("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();loginMessage.textContent="Verificando acceso...";loginMessage.className="";loginBtn.disabled=true;
+    const email=document.getElementById("loginEmail").value.trim();const password=document.getElementById("loginPassword").value;
+    const {data,error}=await db.auth.signInWithPassword({email,password});loginBtn.disabled=false;
+    if(error){loginMessage.textContent="No se pudo iniciar sesión. Verifica tu correo y contraseña.";loginMessage.className="error";console.error(error);return;}
+    loginMessage.textContent="Acceso correcto.";loginMessage.className="success";mostrarCRM(data.user);
+  });
+  document.getElementById("logoutBtn").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error){alert("No se pudo cerrar la sesión: "+error.message);return;}mostrarAcceso();document.getElementById("loginPassword").value="";});
 
-  formulario.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    mensaje.textContent = "Guardando prospecto...";
-    mensaje.className = "";
-    boton.disabled = true;
-
-    const datos = new FormData(formulario);
-
-    const prospecto = {
-      nombre: datos.get("nombre").trim(),
-     telefono: datos.get("telefono").trim(),
-      correo: datos.get("correo").trim() || null,
-      "producto de interes": datos.get("producto"),
-      origen: datos.get("origen") || null,
-      "campaña": datos.get("campana").trim() || null,
-      estado: datos.get("estado"),
-      asesor: datos.get("asesor").trim() || null,
-      notas: datos.get("notas").trim() || null
-    };
-
-    try {
-      const respuesta = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: {
-          ...encabezados,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify(prospecto)
-      });
-
-      if (!respuesta.ok) {
-        throw new Error(await respuesta.text());
-      }
-
-      // Actualizar la pantalla después de guardar
-      registros.unshift(prospecto);
-      actualizarPantalla();
-
-      formulario.reset();
-
-      mensaje.textContent =
-        "¡Prospecto guardado correctamente en Supabase!";
-
-      mensaje.className = "success";
-
-    } catch (error) {
-      console.error("Error al guardar:", error);
-
-      mensaje.textContent =
-        "No se pudo guardar. Detalle: " + error.message;
-
-      mensaje.className = "error";
-
-    } finally {
-      boton.disabled = false;
-    }
+  formulario.addEventListener("submit",async e=>{
+    e.preventDefault();mensaje.textContent="Guardando prospecto...";mensaje.className="";guardar.disabled=true;
+    const d=new FormData(formulario);
+    const prospecto={nombre:d.get("nombre").trim(),telefono:d.get("telefono").trim(),correo:d.get("correo").trim()||null,"producto de interes":d.get("producto"),origen:d.get("origen")||null,"campaña":d.get("campana").trim()||null,estado:d.get("estado"),asesor:d.get("asesor").trim()||null,notas:d.get("notas").trim()||null};
+    const {error}=await db.from("Prospectos").insert(prospecto);guardar.disabled=false;
+    if(error){mensaje.textContent="No se pudo guardar. Detalle: "+error.message;mensaje.className="error";console.error(error);return;}
+    formulario.reset();mensaje.textContent="¡Prospecto guardado correctamente en Supabase!";mensaje.className="success";await cargarProspectos();
   });
 
-  // INICIAR CRM
-
-  cargarProspectos();
-
+  db.auth.getSession().then(({data,error})=>{if(error){console.error(error);mostrarAcceso();return;}if(data.session)mostrarCRM(data.session.user);else mostrarAcceso();});
+  db.auth.onAuthStateChange((_event,session)=>{if(session)mostrarCRM(session.user);else mostrarAcceso();});
 </script>
-
 </body>
 </html>
