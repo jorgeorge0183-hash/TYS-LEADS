@@ -18,7 +18,7 @@
     .secondary{background:#e44b55}.secondary:hover{background:#c93e48}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}.metric strong{display:block;font-size:28px;color:#142b4a;margin-top:8px}.panel{margin-bottom:22px}
     .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:11px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:14px}th{background:#edf2f8;color:#142b4a}
     #loginMessage,#mensaje{margin-top:14px;font-weight:bold;overflow-wrap:anywhere}.success{color:#16834a}.error{color:#c62828}.warning{color:#a56800}.hidden{display:none!important}
-    .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.user-email{font-size:13px;color:#dce6f2}footer{text-align:center;padding:22px;color:#68778b;font-size:13px}
+    .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.user-email{font-size:13px;color:#dce6f2}footer{text-align:center;padding:22px;color:#68778b;font-size:13px}\n    .text-button{background:transparent;color:#23466f;padding:10px 0;text-decoration:underline;font-weight:normal}.text-button:hover{background:transparent;color:#142b4a}\n    .recovery-card{width:100%;max-width:430px;padding:30px;background:#fff;border-radius:12px;box-shadow:0 3px 12px #142b4a12}
   </style>
 </head>
 <body>
@@ -32,7 +32,23 @@
         <label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="username" required>
         <label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required>
         <button id="loginBtn" type="submit" style="width:100%;margin-top:20px">Iniciar sesión</button>
+        <button id="forgotPasswordBtn" class="text-button" type="button" style="width:100%">Olvidé mi contraseña</button>
         <div id="loginMessage" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="recoveryScreen" class="login-wrap hidden">
+    <div class="recovery-card">
+      <h2>Crear nueva contraseña</h2>
+      <p>Escribe tu nueva contraseña y confírmala para recuperar el acceso a TYS LEADS.</p>
+      <form id="recoveryForm">
+        <label for="newPassword">Nueva contraseña</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirmPassword">Confirmar nueva contraseña</label>
+        <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <button id="savePasswordBtn" type="submit" style="width:100%;margin-top:20px">Guardar nueva contraseña</button>
+        <div id="recoveryMessage" role="status"></div>
       </form>
     </div>
   </section>
@@ -71,14 +87,20 @@
   const topActions = document.getElementById("topActions");
   const loginMessage = document.getElementById("loginMessage");
   const loginBtn = document.getElementById("loginBtn");
+  const recoveryScreen = document.getElementById("recoveryScreen");
+  const recoveryForm = document.getElementById("recoveryForm");
+  const recoveryMessage = document.getElementById("recoveryMessage");
+  const savePasswordBtn = document.getElementById("savePasswordBtn");
+  const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
   const lista = document.getElementById("lista");
   const formulario = document.getElementById("prospectForm");
   const guardar = document.getElementById("guardar");
   const mensaje = document.getElementById("mensaje");
   let registros = [];
 
-  function mostrarAcceso(){loginScreen.classList.remove("hidden");crmScreen.classList.add("hidden");topActions.classList.add("hidden");}
-  function mostrarCRM(user){loginScreen.classList.add("hidden");crmScreen.classList.remove("hidden");topActions.classList.remove("hidden");document.getElementById("userEmail").textContent=user.email||"Sesión activa";cargarProspectos();}
+  function mostrarAcceso(){loginScreen.classList.remove("hidden");recoveryScreen.classList.add("hidden");crmScreen.classList.add("hidden");topActions.classList.add("hidden");}
+  function mostrarRecuperacion(){loginScreen.classList.add("hidden");recoveryScreen.classList.remove("hidden");crmScreen.classList.add("hidden");topActions.classList.add("hidden");}
+  function mostrarCRM(user){loginScreen.classList.add("hidden");recoveryScreen.classList.add("hidden");crmScreen.classList.remove("hidden");topActions.classList.remove("hidden");document.getElementById("userEmail").textContent=user.email||"Sesión activa";cargarProspectos();}
   function actualizarPantalla(){
     document.getElementById("total").textContent=registros.length;
     document.getElementById("nuevos").textContent=registros.filter(p=>p.estado==="Nuevo").length;
@@ -94,6 +116,68 @@
     registros=data||[];actualizarPantalla();
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  // Solicita un correo de recuperación y regresa a esta misma página publicada.
+  forgotPasswordBtn.addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value.trim();
+    if (!email) {
+      loginMessage.textContent = "Escribe primero tu correo electrónico.";
+      loginMessage.className = "error";
+      document.getElementById("loginEmail").focus();
+      return;
+    }
+    forgotPasswordBtn.disabled = true;
+    loginMessage.textContent = "Enviando solicitud de recuperación...";
+    loginMessage.className = "";
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+    forgotPasswordBtn.disabled = false;
+    if (error) {
+      loginMessage.textContent = "No se pudo enviar el correo: " + error.message;
+      loginMessage.className = "error";
+      console.error(error);
+      return;
+    }
+    loginMessage.textContent = "Solicitud enviada. Revisa tu correo y abre el enlace desde este mismo navegador.";
+    loginMessage.className = "success";
+  });
+
+  // Guarda la contraseña nueva después de abrir el enlace válido de recuperación.
+  recoveryForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const password = document.getElementById("newPassword").value;
+    const confirmation = document.getElementById("confirmPassword").value;
+    if (password.length < 8) {
+      recoveryMessage.textContent = "La contraseña debe tener al menos 8 caracteres.";
+      recoveryMessage.className = "error";
+      return;
+    }
+    if (password !== confirmation) {
+      recoveryMessage.textContent = "Las contraseñas no coinciden.";
+      recoveryMessage.className = "error";
+      return;
+    }
+    savePasswordBtn.disabled = true;
+    recoveryMessage.textContent = "Guardando contraseña...";
+    recoveryMessage.className = "";
+    const { error } = await db.auth.updateUser({ password });
+    savePasswordBtn.disabled = false;
+    if (error) {
+      recoveryMessage.textContent = "No se pudo actualizar la contraseña: " + error.message;
+      recoveryMessage.className = "error";
+      console.error(error);
+      return;
+    }
+    recoveryForm.reset();
+    recoveryMessage.textContent = "¡Contraseña actualizada! Tu sesión está iniciada. Ya puedes usar TYS LEADS.";
+    recoveryMessage.className = "success";
+    const { data } = await db.auth.getSession();
+    if (data.session) {
+      setTimeout(() => mostrarCRM(data.session.user), 900);
+    } else {
+      setTimeout(() => mostrarAcceso(), 1500);
+    }
+  });
 
   document.getElementById("loginForm").addEventListener("submit",async e=>{
     e.preventDefault();loginMessage.textContent="Verificando acceso...";loginMessage.className="";loginBtn.disabled=true;
@@ -113,8 +197,26 @@
     formulario.reset();mensaje.textContent="¡Prospecto guardado correctamente en Supabase!";mensaje.className="success";await cargarProspectos();
   });
 
-  db.auth.getSession().then(({data,error})=>{if(error){console.error(error);mostrarAcceso();return;}if(data.session)mostrarCRM(data.session.user);else mostrarAcceso();});
-  db.auth.onAuthStateChange((_event,session)=>{if(session)mostrarCRM(session.user);else mostrarAcceso();});
+  // Escucha el evento de recuperación antes de consultar la sesión inicial.
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      mostrarRecuperacion();
+      return;
+    }
+    if (session) mostrarCRM(session.user);
+    else mostrarAcceso();
+  });
+
+  db.auth.getSession().then(({data,error})=>{
+    if(error){console.error(error);mostrarAcceso();return;}
+    const hash = window.location.hash || "";
+    if (hash.includes("type=recovery")) {
+      mostrarRecuperacion();
+      return;
+    }
+    if(data.session) mostrarCRM(data.session.user);
+    else mostrarAcceso();
+  });
 </script>
 </body>
 </html>
